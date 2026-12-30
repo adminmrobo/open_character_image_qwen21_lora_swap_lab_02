@@ -28,11 +28,19 @@ def check(x, y, s, name):
     lab.stop_if(d, name)
 def base(a, D, k, who, seed=None): return lab.graph(a, D[k]["prompt"], lab.upload(a, P("refs", who[0] + "_shorts_body.png")), D[k]["wh"], D[k]["seed"] if seed is None else seed)
 def pic(a, D, k, who):
-    """원본 그림을 1번, 캐릭터 얼굴을 2번부터 넣는다. 크기는 1번 그림을 따른다."""
+    """원본 그림을 1번, 캐릭터 그림(실험 0~2와 같은 전신)을 2번부터 넣는다. 크기는 1번 그림을 따른다."""
     g = lab.graph(a, swap_text(who), "x", D[k]["wh"], D[k]["seed"]); del g["6"]; g["9"]["inputs"]["latent_image"] = ["5", 2]
-    for i, f in enumerate([P("gpt_original", k + ".webp")] + [P("refs", c + "_face.png") for c in who], 1):
+    for i, f in enumerate([P("gpt_original", k + ".webp")] + [P("refs", c + "_shorts_body.png") for c in who], 1):
         g[str(20 + i)] = {"class_type": "LoadImage", "inputs": {"image": lab.upload(a, f)}}; g["5"]["inputs"][f"images.image_{i}"] = [str(20 + i), 0]
     return g
+def clear_old():
+    """실험 3의 그림 가운데 다른 캐릭터 그림으로 그린 것은 섞이지 않게 more_old 폴더로 옮긴다. 지우지 않는다."""
+    ok = {lab.sha(open(P("refs", c + "_shorts_body.png"), "rb").read()) for c in lab.LOOK}; n = 0
+    for d in ("3_picture_qwen21", "3_picture_lora"):
+        for f in (os.listdir(os.path.join(OUT, d)) if os.path.isdir(os.path.join(OUT, d)) else []):
+            g = lab.record(os.path.join(OUT, d, f)) or {}; h = [(v.get("is_changed") or [""])[0] for k, v in g.items() if v["class_type"] == "LoadImage" and k != "21"]
+            if not h or not set(h) <= ok: os.makedirs(P("more_old", d), exist_ok=True); os.replace(os.path.join(OUT, d, f), P("more_old", d, f)); n += 1
+    if n: say(f"다른 캐릭터 그림으로 그린 실험 3의 그림 {n}장을 more_old 폴더로 옮김 (지우지 않음)")
 def run(a, name, J):
     """J: (표시 이름, [(경로, 그리기)], 대조). 이미 있는 그림은 건너뛴다."""
     todo = [j for j in J if not all(os.path.exists(p) for p, _ in j[1])]; n = sum(not os.path.exists(p) for j in todo for p, _ in j[1])
@@ -80,7 +88,7 @@ if __name__ == "__main__":
     if lab.sha(json.dumps(D, sort_keys=True, ensure_ascii=False).encode()) != w["prompts"]: sys.exit("[멈춤] log\\prompts_1.json 이 분석한 작업 1의 프롬프트와 다릅니다. 작업 1을 돌린 폴더가 맞는지 확인해 주세요.")
     miss = [k for k, _ in S if not (os.path.exists(job(k, 0)) and os.path.exists(job(k, 1)))]
     if miss: sys.exit(f"[멈춤] 작업 1의 그림 {len(miss)}장면이 없습니다: {miss[:5]}")
-    say("작업 1의 프롬프트 347개와 그림 347쌍 확인"); lab.ready(a, False); F = fifty(S)
+    say("작업 1의 프롬프트 347개와 그림 347쌍 확인"); lab.ready(a, False); F = fifty(S); clear_old()
     if a.step == "test":
         J = jobs1(a, D, F[:1]), jobs2(a, D, F[:1])[:2], jobs3(a, D, F[:1]); [run(a, f"실험{i}", j) for i, j in enumerate(J, 1)]; k = F[0][0]; f = lambda j: [p for p, _ in j[1]]; g = P("gpt_original", k + ".webp")
         page([("실험 1 세기 · " + k, [("GPT 원본", g), ("세기 0 (작업 1)", job(k, 0))] + [(f"세기 {s}", p) for s, p in zip(LEVELS, f(J[0][0]))] + [("세기 1.0 (작업 1)", job(k, 1))]),
