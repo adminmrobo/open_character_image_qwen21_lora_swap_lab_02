@@ -183,7 +183,11 @@ def safe(a, g, path):
             lost = time.time(); time.sleep(3)
 def stop_if(d, name):
     if d: sys.exit(f"[멈춤] {name}: LoRA 말고 다른 것이 있습니다 -> {d}\n더 그리지 않았습니다. 이 화면을 그대로 보내 주세요.")
-def eta(t0, i, n): s = (time.time() - t0) / i * (n - i); return f"남은 시간 약 {s // 3600:.0f}시간 {s % 3600 // 60:.0f}분"
+PACE = []
+def eta(t0, i, n):
+    """최근 20번의 중앙값으로 어림한다. 중간에 멈춰 있던 시간에 흔들리지 않는다."""
+    if not PACE or i <= PACE[-1][1]: PACE[:] = [(t0, 0)]
+    PACE.append((time.time(), i)); L = PACE[-21:]; r = sorted((b[0] - c[0]) / (b[1] - c[1]) for c, b in zip(L, L[1:])); s = r[len(r) // 2] * (n - i); return f"남은 시간 약 {s // 3600:.0f}시간 {s % 3600 // 60:.0f}분"
 
 def job1(a, items):
     D = read_all(a, items); todo = [x for x in items if x[0] in D and not (os.path.exists(os.path.join(A1, x[0] + ".png")) and os.path.exists(os.path.join(B1, x[0] + ".png")))]

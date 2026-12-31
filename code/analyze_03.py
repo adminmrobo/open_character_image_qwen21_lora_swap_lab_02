@@ -46,7 +46,7 @@ for k in K:
     T[k]=r
 X=np.array([T[k]['limb'] for k in K]);ok=~np.isnan(X).any(1);X=X[ok]
 way=(X[:,0]+X[:,1]-X[:,2]-X[:,3])/2;lo=(X[:,1]+X[:,3]-X[:,0]-X[:,2])/2;d=ci(np.abs(way)-np.abs(lo));w=ci(way)
-print('[가설 3] 네 조건 모두 잰 장면',ok.sum(),'/',len(K));print('  원본과의 팔다리 방향 차이 중앙값(도)',dict(zip(('글','글+LoRA','그림','그림+LoRA'),np.round(np.median(X,0),1))))
+print('[가설 3] 네 조건 모두 잰 장면',ok.sum(),'/',len(K));print('  원본과의 팔다리 방향 차이 중앙값(도)',dict(zip(('글','글+LoRA','그림','그림+LoRA'),(float(v) for v in np.round(np.median(X,0),1)))))
 print('  |넣는 방식의 효과| - |LoRA의 효과| 평균 %.2f [%.2f, %.2f]'%d);print('  그림을 넣은 쪽이 가까운 정도 평균 %.2f [%.2f, %.2f]'%w);print('  ->','지지함' if d[1]>0 and w[1]>0 else '지지하지 않음')
 print('[보조] 탐색용. 가설 3의 판단에는 쓰지 않는다')
 for m,t in(('limb','팔다리 방향(도)'),('roll','고개 기울기(도)'),('turn','고개 돌림'),('face_ssim','머리 자리 SSIM'),('body_ssim','몸통 자리 SSIM')):
