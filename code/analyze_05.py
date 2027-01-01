@@ -1,11 +1,11 @@
 # 작업 폴더에서 실행한다. qwen21(lab_01의 originals/qwen21), 2_qwen21_lora(LoRA 그림), measure.py와 같은 방법으로 잰 m 폴더가 필요하다.
-"""실험 5. 결과를 보기 전에 썼다(2027-01-01). 가설, 판단 기준, 빼는 장면은 05_open_prompts/README.md 그대로."""
+"""실험 5. 결과를 보기 전에 썼다(2027-01-01). 가설과 판단 기준은 05_open_prompts/README.md 그대로."""
 import csv,os,sys,numpy as np
 from PIL import Image
 from scipy import stats
 from skimage.color import rgb2hsv,rgb2lab
-OUT=sys.argv[1];M=sys.argv[2] if len(sys.argv)>2 else 'm';IMG=len(sys.argv)<3;rng=np.random.default_rng(1231);C=('haru','sia','moa','teacher');CUT={'o114','o166'}
-S=sorted({f.split('_')[0] for f in os.listdir('qwen21/') if len(f.split('_'))==2}-CUT);D={'q5':'qwen21','l5':'2_qwen21_lora'}
+OUT=sys.argv[1];M=sys.argv[2] if len(sys.argv)>2 else 'm';IMG=len(sys.argv)<3;rng=np.random.default_rng(1231);C=('haru','sia','moa','teacher')
+S=sorted({f.split('_')[0] for f in os.listdir('qwen21/') if len(f.split('_'))==2});D={'q5':'qwen21','l5':'2_qwen21_lora'}
 LIMB=[(5,7),(7,9),(6,8),(8,10),(11,13),(13,15),(12,14),(14,16)]
 def feat(k,n):
     f=f'{M}/{k}__{n}.npz'
